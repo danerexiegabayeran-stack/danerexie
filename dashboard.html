@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Inventory System</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f1f3f5; }
+
+        /* Top Navbar */
+        .navbar { position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .navbar-nav a.active { color: #fff; font-weight: 600; border-bottom: 2px solid #0d6efd; }
+
+        /* Page wrapper */
+        .page-wrapper { max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #0d6efd, #0a4fbf);
+            color: #fff;
+            border-radius: 0.75rem;
+            padding: 2rem 2.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .welcome-banner h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+        .welcome-banner p  { opacity: 0.85; margin: 0; }
+        .welcome-banner .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1.25rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+        .stat-icon {
+            width: 58px; height: 58px;
+            border-radius: 0.6rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; flex-shrink: 0;
+        }
+        .stat-icon.blue   { background: #cfe2ff; color: #0d6efd; }
+        .stat-icon.green  { background: #d1e7dd; color: #198754; }
+        .stat-icon.yellow { background: #fff3cd; color: #e6a817; }
+        .stat-icon.red    { background: #f8d7da; color: #dc3545; }
+        .stat-info h3 { font-size: 1.85rem; margin: 0 0 0.15rem; color: #212529; }
+        .stat-info p  { margin: 0; color: #6c757d; font-size: 0.9rem; }
+
+        /* Section title */
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Quick Actions */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .action-card {
+            background: #fff;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .action-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+        .action-card i { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+        .action-card h4 { margin: 0 0 0.25rem; font-size: 1rem; color: #212529; }
+        .action-card p  { margin: 0; font-size: 0.85rem; color: #6c757d; }
+
+        /* Recent Users Table */
+        .card {
+            background: #fff;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .card-header {
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-header h3 { margin: 0; font-size: 1.05rem; color: #212529; }
+        .card-body { padding: 0; }
+
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { padding: 0.85rem 1.25rem; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .table th { background: #f8f9fa; color: #495057; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .table tbody tr:hover { background: #f8f9fa; }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        .badge-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge-pill.green { background: #d1e7dd; color: #0f5132; }
+
+        /* Logout button */
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 0.45rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex; align-items: center; gap: 0.4rem;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+        /* Auth guard overlay */
+        #authGuard {
+            display: none;
+            position: fixed; inset: 0;
+            background: #f1f3f5;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #authGuard.show { display: flex; }
+        #authGuard p { color: #6c757d; font-size: 1.1rem; }
+
+        .loading-spinner {
+            width: 40px; height: 40px;
+            border: 4px solid #dee2e6;
+            border-top-color: #0d6efd;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Guard Overlay (shown while checking session) -->
+    <div id="authGuard" class="show">
+        <div class="loading-spinner"></div>
+        <p>Verifying session...</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <i class="fas fa-cube"></i> Inventory System
+        </a>
+        <ul class="navbar-nav">
+            <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#"><i class="fas fa-box"></i> Inventory</a></li>
+            <li><a href="#"><i class="fas fa-truck"></i> Suppliers</a></li>
+            <li><a href="#"><i class="fas fa-shopping-cart"></i> Sales</a></li>
+            <li><a href="#"><i class="fas fa-chart-line"></i> Reports</a></li>
+        </ul>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span style="color:rgba(255,255,255,0.75); font-size:0.9rem;">
+                <i class="fas fa-user-circle"></i> <span id="navUsername">...</span>
+            </span>
+            <a href="#" class="btn-logout" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="page-wrapper">
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div>
+                <h1>Welcome back, <span id="welcomeName">User</span>! 👋</h1>
+                <p>Here's what's happening with your inventory today.</p>
+            </div>
+            <div class="badge">
+                <i class="fas fa-calendar-alt"></i> <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-box"></i></div>
+                <div class="stat-info">
+                    <h3 id="totalProducts">0</h3>
+                    <p>Total Products</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon yellow"><i class="fas fa-bell"></i></div>
+                <div class="stat-info">
+                    <h3>0</h3>
+                    <p>Low Stock Alerts</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-shopping-cart"></i></div>
+                <div class="stat-info">
+                    <h3>0</h3>
+                    <p>Total Sales</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <h3 id="totalUsers">0</h3>
+                    <p>Registered Users</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <p class="section-title"><i class="fas fa-bolt" style="color:#ffc107;"></i> Quick Actions</p>
+        <div class="actions-grid">
+            <a href="#" class="action-card">
+                <i class="fas fa-plus-circle" style="color:#198754;"></i>
+                <h4>Add Product</h4>
+                <p>Add new items to inventory</p>
+            </a>
+            <a href="#" class="action-card">
+                <i class="fas fa-cash-register" style="color:#0d6efd;"></i>
+                <h4>Record Sale</h4>
+                <p>Log a new sale transaction</p>
+            </a>
+            <a href="#" class="action-card">
+                <i class="fas fa-truck" style="color:#6f42c1;"></i>
+                <h4>Add Supplier</h4>
+                <p>Register a new supplier</p>
+            </a>
+            <a href="#" class="action-card">
+                <i class="fas fa-chart-bar" style="color:#fd7e14;"></i>
+                <h4>View Reports</h4>
+                <p>Analyze sales & inventory</p>
+            </a>
+        </div>
+
+        <!-- Registered Users Table -->
+        <p class="section-title"><i class="fas fa-users" style="color:#0d6efd;"></i> Registered Users</p>
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-table"></i> inventorys_tb</h3>
+                <button onclick="loadUsers()" style="background:none; border:1px solid #dee2e6; padding:0.35rem 0.75rem; border-radius:0.375rem; cursor:pointer; font-size:0.85rem;">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Date of Birth</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="4" style="text-align:center; padding:2rem; color:#6c757d;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div><!-- end page-wrapper -->
+
+    <script>
+        // ── AUTH GUARD ──────────────────────────────────────────
+        // Check session with PHP before showing the dashboard
+        fetch('api/check_session.php')
+            .then(res => res.json())
+            .then(data => {
+                if (data.logged_in) {
+                    // Hide guard, show page
+                    document.getElementById('authGuard').classList.remove('show');
+                    document.getElementById('navUsername').textContent = data.username;
+                    document.getElementById('welcomeName').textContent  = data.username;
+                    loadUsers();
+                } else {
+                    // Not logged in — redirect to login
+                    window.location.href = 'login.html';
+                }
+            })
+            .catch(() => {
+                // Can't reach PHP — not running via localhost
+                window.location.href = 'login.html';
+            });
+
+        // ── SET DATE ────────────────────────────────────────────
+        const today = new Date();
+        document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        // ── LOGOUT ──────────────────────────────────────────────
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            fetch('api/logout_process.php')
+                .then(() => { window.location.href = 'login.html'; })
+                .catch(() => { window.location.href = 'login.html'; });
+        });
+
+        // ── LOAD USERS TABLE ────────────────────────────────────
+        function loadUsers() {
+            fetch('api/fetch_users.php')
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('usersTableBody');
+                    if (data.success && data.users.length > 0) {
+                        document.getElementById('totalUsers').textContent = data.users.length;
+                        tbody.innerHTML = data.users.map(u => `
+                            <tr>
+                                <td>${u.id}</td>
+                                <td><i class="fas fa-user-circle" style="color:#0d6efd; margin-right:0.4rem;"></i>${u.username}</td>
+                                <td>${u.dateofbirth}</td>
+                                <td><span class="badge-pill green"><i class="fas fa-check-circle"></i> Active</span></td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2rem; color:#6c757d;">No users found.</td></tr>`;
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('usersTableBody').innerHTML =
+                        `<tr><td colspan="4" style="text-align:center; padding:2rem; color:#dc3545;"><i class="fas fa-exclamation-triangle"></i> Could not load users.</td></tr>`;
+                });
+        }
+    </script>
+</body>
+</html>
